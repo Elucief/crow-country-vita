@@ -50,7 +50,7 @@ paths for Wine, and so do the SDK path variables. Settings, all optional: `VITAK
 
 ## What has and has not been run
 
-Run on Linux (Ubuntu 24.04, x86-64): the whole test suite of the kit (669 tests); `build.py --dry-run`, `setup.py
+Run on Linux (Ubuntu 24.04, x86-64): the whole test suite of the kit (674 tests); `build.py --dry-run`, `setup.py
 doctor` and `setup.py --vita --dry-run` against this repository; the AssetRipper step of setup for real (download,
 hash check, extraction, running the binary); a C# tool of the build compiled with `mcs` and started through the Mono
 route; the argument and environment conversion for Wine, in unit tests. No Wine process was started: Wine 9.0 from
