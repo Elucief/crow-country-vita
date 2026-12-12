@@ -32,6 +32,10 @@ installers, the PS Vita SDK, and the Wine prefix (`wineprefix`). Variables setup
 (`SCE_PSP2_SDK_DIR`, ...) are kept in `user-env.json` there; `build.py` and the tools read it, and no shell file is
 touched.
 
+A space in the folder name (`~/Games/My Project/...`) is handled: the one place the build writes a path into free
+text for Sony's linker is quoted. Several of the Windows tools were written for short paths without spaces, though, so if
+a later stage fails on a path, moving the two folders somewhere without spaces is the first thing to try.
+
 ## What is Windows-only
 
 - `build.py --windows`, `--il2cpp` and `--unity`, and `setup.py --unity` / `--windows`: the Unity editor and its PS Vita
