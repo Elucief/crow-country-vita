@@ -21,6 +21,11 @@ HEARTBEAT lines) and vitalike.txt (the setup and the measured duty). The player 
 left out. fightbench.py --vitalike and cpuprofile.py slow their players the same way (slow_down).
 """
 
+import sys
+
+if sys.platform != 'win32':
+    sys.exit('vitalike: slows a Windows player down with Windows job and thread APIs; it is a measuring tool for the Windows player, so it runs on Windows only')
+
 import argparse
 import ctypes
 import ctypes.wintypes as wt

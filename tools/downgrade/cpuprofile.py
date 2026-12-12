@@ -20,6 +20,11 @@ Update/LateUpdate/FixedUpdate, per PlayMaker action, and self and inclusive per 
 come from the player copy the run used; report reuses named-stacks.txt once it exists.
 """
 
+import sys
+
+if sys.platform != 'win32':
+    sys.exit('cpuprofile: samples a running Windows player with Windows debugging APIs (dbghelp, ntdll); it is a measuring tool for the Windows player, so it runs on Windows only')
+
 import argparse
 import collections
 import ctypes

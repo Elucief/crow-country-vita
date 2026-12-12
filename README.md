@@ -17,6 +17,8 @@ Other than that there are no known issues. [docs/status.md](docs/status.md) has 
 
 You need Windows 10 or 11, Crow Country from Steam or GOG, about 20 GB of free disk space, and a console on HENkaku or Ensō with VitaShell.
 
+On Linux the build also runs, with Wine and Mono for the Windows programs in it: [docs/linux.md](docs/linux.md).
+
 ### What the build installs
 
 `build.py` builds the PS Vita player with `vitakit.builder` without installing Unity or needing a Unity license (`uv run build.py --unity` builds with the Unity editor instead). The first time it runs, setup puts what the build needs into a shared tools folder (`%LOCALAPPDATA%\vita-port-kit`, reused across ports; `VITA_PORT_KIT_HOME` moves it):

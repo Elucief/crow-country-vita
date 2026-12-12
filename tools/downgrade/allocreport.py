@@ -11,6 +11,11 @@ ALLOC lines; here the share of the bytes per allocating method (the first frame 
 allocator), per class, and per method with its callers (--depth frames).
 """
 
+import sys
+
+if sys.platform != 'win32':
+    sys.exit("allocreport: reads the allocation probe of a Windows IL2CPP player's run; it is a measuring tool for the Windows player, so it runs on Windows only")
+
 import argparse
 import collections
 import re
