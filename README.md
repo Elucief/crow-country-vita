@@ -4,7 +4,7 @@
 
 There are no game files in this repository. You bring your own copy, and the pipeline only reads it.
 
-> **This is a fork of [xob0t/crow-country-vita](https://github.com/xob0t/crow-country-vita) that adds Linux support.** It needs the matching fork of the shared kit, [vita-port-kit](https://github.com/YOUR-USERNAME/vita-port-kit), checked out in the folder next to this one. Everything else is the upstream project. See [docs/linux.md](docs/linux.md) for what changed and what is Linux-specific.
+> **This is a fork of [xob0t/crow-country-vita](https://github.com/xob0t/crow-country-vita) that adds Linux support.** It needs the matching fork of the shared kit, [vita-port-kit](https://github.com/Elucief/vita-port-kit), checked out in the folder next to this one. Everything else is the upstream project. See [docs/linux.md](docs/linux.md) for what changed and what is Linux-specific.
 
 ## Where it stands
 
@@ -17,7 +17,7 @@ Other than that there are no known issues. [docs/status.md](docs/status.md) has 
 
 ## Building
 
-The build runs on Windows 10 or 11 and on Linux. It needs two repositories in the same parent folder: this one and [vita-port-kit](https://github.com/YOUR-USERNAME/vita-port-kit), which `pyproject.toml` points to as `../vita-port-kit`. Use folder names without spaces.
+The build runs on Windows 10 or 11 and on Linux. It needs two repositories in the same parent folder: this one and [vita-port-kit](https://github.com/Elucief/vita-port-kit), which `pyproject.toml` points to as `../vita-port-kit`. Use folder names without spaces.
 
 ### Requirements
 
@@ -55,7 +55,7 @@ Every download is checked against a pinned hash. On Windows the Unity installers
    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
    ```
 
-2. Get this repository and [vita-port-kit](https://github.com/YOUR-USERNAME/vita-port-kit) into one folder (clone both, or download both as zip files and extract them next to each other). Keep the folder path short if Windows long paths are off ([docs/build.md](docs/build.md#build)).
+2. Get this repository and [vita-port-kit](https://github.com/Elucief/vita-port-kit) into one folder (clone both, or download both as zip files and extract them next to each other). Keep the folder path short if Windows long paths are off ([docs/build.md](docs/build.md#build)).
 
 3. Open the `crow-country-vita` folder, right-click in it, choose **Open in Terminal** (on Windows 10: Shift + right-click, **Open PowerShell window here**), and run:
 
@@ -94,8 +94,8 @@ The build runs natively except for the programs that only exist for Windows: Son
 
    ```sh
    mkdir -p ~/Games/cc && cd ~/Games/cc
-   git clone https://github.com/YOUR-USERNAME/vita-port-kit.git
-   git clone https://github.com/YOUR-USERNAME/crow-country-vita.git
+   git clone https://github.com/Elucief/vita-port-kit.git
+   git clone https://github.com/Elucief/crow-country-vita.git
    cd crow-country-vita
    uv run build.py
    ```
