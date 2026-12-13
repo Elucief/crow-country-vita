@@ -11,7 +11,7 @@ Debian or Ubuntu package names; other distributions have equivalents.
 | Needed | Package | For |
 | --- | --- | --- |
 | [uv](https://docs.astral.sh/uv/) | (its installer) | runs build.py and the tools |
-| Wine, 64-bit | `wine` or `wine64` | Sony's compilers and `il2cpp.exe` |
+| Wine, 64-bit | `wine` | Sony's compilers and `il2cpp.exe` (the loader looks for `wine64` or `wine` on `PATH`; `VITAKIT_WINE` names another) |
 | Mono and its C# compiler | `mono-runtime mono-mcs` | the C# tools the build compiles and runs |
 | 7-Zip with an NSIS reader | `7zip` (`7zz`) or `p7zip-full` (`7z`) | reads Unity's installers |
 
@@ -54,26 +54,47 @@ paths for Wine, and so do the SDK path variables. Settings, all optional: `VITAK
 
 ## What has and has not been run
 
-Run on Linux (Ubuntu 24.04, x86-64): the whole test suite of the kit (674 tests); `build.py --dry-run`, `setup.py
-doctor` and `setup.py --vita --dry-run` against this repository; the AssetRipper step of setup for real (download,
-hash check, extraction, running the binary); a C# tool of the build compiled with `mcs` and started through the Mono
-route; the argument and environment conversion for Wine, in unit tests. No Wine process was started: Wine 9.0 from
-Ubuntu's packages crashed on start in the container this was developed in, so the Wine route is untested end to end.
+**A full build has been run on one Linux machine**: setup, rip, project, the type models, the IL2CPP compile and link
+under Wine, and packaging. The VPK installed on a PS Vita and the game was playable. The distribution and the Wine and
+Mono versions of that machine were not recorded, so treat other combinations as untested. Everything below was also
+run on Linux (Ubuntu 24.04, x86-64) while the port was written: the kit's test suite, `build.py --dry-run`, `setup.py
+doctor` and `setup.py --vita --dry-run` against this repository, the AssetRipper step of setup for real (download, hash
+check, extraction, running the binary), a C# tool compiled with `mcs` and started through the Mono route, and the
+type-model generator on .NET 8 against test assemblies that reproduce the resolver faults below.
 
-**Not run, because the inputs could not be fetched where this port was made: a full build.** In particular:
+Not run: the Windows build since these changes. They were written to leave it as it was (every Windows code path is
+untouched, and Linux code sits beside it), and the kit's tests that need Windows are skipped here.
 
-- Unity's files are extracted from the 2018.2.19f1 installers with 7-Zip. Windows names the installer's members with
-  `\`; setup reads the file list first and adapts the filters to whichever separator 7-Zip for Linux reports, but this
-  was tested with a made-up list only.
-- The Windows file system ignores case and Linux's does not. The Unity files and the PS Vita SDK keep the names they
-  have in their archives, and the build looks them up by the spelling it was written with. If a file is reported
-  missing that is in the folder, a different capitalisation is the first thing to check.
-- `il2cpp.exe` under Wine needs a .NET Framework 4 runtime in the prefix (Wine's Mono, which `wineboot` offers to
-  download, or `winetricks dotnet48`). Without a network, install `wine-mono` first. If Wine cannot run it, the
-  alternative is to run `il2cpp.exe` under Mono (`VITAKIT_MONO_EXES=il2cpp.exe`), which needs the kernel to start
-  Windows programs through Wine for the compilers it launches (binfmt_misc, the `wine-binfmt` package).
-- `psp2snc.exe` and the other Sony tools under Wine, and the C# tools that need Mono.Cecil (a NuGet package) built
-  with `mcs` rather than Microsoft's compiler.
+## Problems the first Linux build ran into
 
-If a stage fails, the log under `work/` has the command line that was run; running it by hand shows whether the runner,
-a path or a missing file is at fault, and an issue with that line is the most useful report.
+They are fixed; they are listed because the same kind of fault can show up in the next stage or the next port.
+
+- **Mono.Cecil's assembly lookup** (type-model generator, .NET 8). Cecil keeps its GAC folders under `%WINDIR%`; without
+  it, a reference missing from the managed folder ended in `ArgumentOutOfRangeException` where Windows goes on to the
+  runtime's folder. The runtime's own assemblies are ReadyToRun images with an OS-tagged PE machine field that this
+  Cecil cannot read either. The generator's resolver (`PortableResolver` in `typemodel/Program.cs`) handles both, and
+  file names without regard to case.
+- **A path inside il2cpp's free-text `--linker-flags`** (the object file given to Sony's linker). Unity's plugin pastes
+  that text, as it is, into `psp2ld`'s command line. It is written in Windows form (`Z:\...`); with a space in it, it is
+  quoted and not placed last, because il2cpp takes a quote that ends the value off it.
+- **The file time check after a build**: Linux stamps files with a coarse clock, so a file written just after the build
+  started can be dated a few milliseconds before it (`MTIME_SLACK`).
+- **The shared build lock** relied on Windows rename and handle semantics; the POSIX version links a file in without
+  replacing, checks the inode before deleting, and makes `lock.py run` wait for its command before releasing.
+
+## If a stage fails
+
+The log under `work/` has the command line that was run. Running it by hand shows whether the runner, a path or a
+missing file is at fault. Things to try first:
+
+- `uv run tools/setup.py doctor --target vita` for what is missing (Mono's compiler, Wine, the Wine prefix).
+- A path without spaces, for the two repository folders.
+- `il2cpp.exe` under Wine needs a .NET Framework 4 runtime in the prefix (Wine's Mono, or `winetricks dotnet48`). If
+  Wine cannot run it, `VITAKIT_MONO_EXES=il2cpp.exe` runs it under Mono instead, which needs the kernel to start Windows
+  programs through Wine for the compilers it launches (binfmt_misc, the `wine-binfmt` package).
+- File names are case-sensitive here. If a file is reported missing that is in the folder, capitalisation is the first
+  thing to check.
+- A rebuild of the code module that you did not expect prints why (`The code module is built again: ...`, with the
+  inputs that changed).
+
+An issue with the failing command line and the end of the log is the most useful report.

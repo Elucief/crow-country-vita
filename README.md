@@ -4,6 +4,8 @@
 
 There are no game files in this repository. You bring your own copy, and the pipeline only reads it.
 
+> **This is a fork of [xob0t/crow-country-vita](https://github.com/xob0t/crow-country-vita) that adds Linux support.** It needs the matching fork of the shared kit, [vita-port-kit](https://github.com/YOUR-USERNAME/vita-port-kit), checked out in the folder next to this one. Everything else is the upstream project. See [docs/linux.md](docs/linux.md) for what changed and what is Linux-specific.
+
 ## Where it stands
 
 The game is fully playable from start to finish, at 30 fps nearly everywhere.
@@ -15,22 +17,22 @@ Other than that there are no known issues. [docs/status.md](docs/status.md) has 
 
 ## Building
 
-You need Windows 10 or 11, Crow Country from Steam or GOG, about 20 GB of free disk space, and a console on HENkaku or Ensō with VitaShell.
+You need Crow Country from Steam or GOG (its Windows files), about 20 GB of free disk space, and a console on HENkaku or Ensō with VitaShell. The build runs on Windows 10 or 11 and on Linux.
 
-On Linux the build also runs, with Wine and Mono for the Windows programs in it: [docs/linux.md](docs/linux.md).
+The build needs two repositories in the same parent folder: this one and [vita-port-kit](https://github.com/YOUR-USERNAME/vita-port-kit), which `pyproject.toml` points to as `../vita-port-kit`. Use folder names without spaces.
 
 ### What the build installs
 
-`build.py` builds the PS Vita player with `vitakit.builder` without installing Unity or needing a Unity license (`uv run build.py --unity` builds with the Unity editor instead). The first time it runs, setup puts what the build needs into a shared tools folder (`%LOCALAPPDATA%\vita-port-kit`, reused across ports; `VITA_PORT_KIT_HOME` moves it):
+`build.py` builds the PS Vita player with `vitakit.builder` without installing Unity or needing a Unity license (`uv run build.py --unity` builds with the Unity editor instead, on Windows only). The first time it runs, setup puts what the build needs into a shared tools folder (`%LOCALAPPDATA%\vita-port-kit` on Windows, `~/.local/share/vita-port-kit` on Linux; reused across ports; `VITA_PORT_KIT_HOME` moves it):
 
 - **Files extracted from Unity 2018.2.19f1's installers** (the PS Vita player, IL2CPP tools and shaders, without installing the editor).
-- **Sony's PS Vita SDK 3.570**, from archive.org, in `%LOCALAPPDATA%\vita-port-kit\psp2-sdk` (0.6 GB, skipped if `SCE_PSP2_SDK_DIR` or an existing SDK is already on the machine). Setup sets the `SCE_PSP2_SDK_DIR` variable for your user. To use your own copy of the SDK instead, pass `--vita-sdk <archive or folder>`.
+- **Sony's PS Vita SDK 3.570**, from archive.org, in the tools folder under `psp2-sdk` (0.6 GB, skipped if `SCE_PSP2_SDK_DIR` or an existing SDK is already on the machine). Setup sets the `SCE_PSP2_SDK_DIR` variable for your user (on Linux it keeps it in `user-env.json` in the tools folder). To use your own copy of the SDK instead, pass `--vita-sdk <archive or folder>`.
 - **AssetRipper 2.0.0, the .NET 8 SDK, Mono.Cecil and USCSandbox**.
 - **Python packages**, in `.venv` inside the extracted folder.
 
-Every download is checked against a pinned hash, and the Unity installers must carry Unity's signature before anything is extracted from them. `uv run tools/setup.py --vita --dry-run` lists what setup would install, and changes nothing. To remove it all later, delete the extracted folder and `%LOCALAPPDATA%\vita-port-kit`.
+Every download is checked against a pinned hash. On Windows the Unity installers must also carry Unity's signature before anything is extracted from them; elsewhere the pinned hash is the check. `uv run tools/setup.py --vita --dry-run` lists what setup would install, and changes nothing. To remove it all later, delete the extracted folders and the tools folder.
 
-### Steps
+### On Windows
 
 1. Install [uv](https://docs.astral.sh/uv/): open PowerShell from the Start menu and run
 
@@ -38,15 +40,46 @@ Every download is checked against a pinned hash, and the Unity installers must c
    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
    ```
 
-2. Download [crow-country-vita.zip](https://github.com/xob0t/crow-country-vita/releases/latest/download/crow-country-vita.zip) and extract it (or clone this repository). Keep the folder path short if Windows long paths are off ([docs/build.md](docs/build.md#build)).
+2. Get this repository and [vita-port-kit](https://github.com/YOUR-USERNAME/vita-port-kit) into one folder (clone both, or download both as zip files and extract them next to each other). Keep the folder path short if Windows long paths are off ([docs/build.md](docs/build.md#build)).
 
-3. Open the extracted folder, right-click in it, choose **Open in Terminal** (on Windows 10: Shift + right-click, **Open PowerShell window here**), and run:
+3. Open the `crow-country-vita` folder, right-click in it, choose **Open in Terminal** (on Windows 10: Shift + right-click, **Open PowerShell window here**), and run:
 
    ```powershell
    uv run build.py
    ```
 
    The VPK is `builds/crow-2018.2.19f1-vita.vpk`. Install it with VitaShell.
+
+The changes in this fork were written to leave the Windows build as it was, but only the Linux build has been run since.
+
+### On Linux
+
+The build runs natively except for the programs that only exist for Windows: Sony's compilers and linker, and Unity's `il2cpp.exe`, run under Wine, and the C# tools the build compiles run under Mono. It is not a fully native build, and cannot be one. It has been built end to end on one Linux machine, and the VPK installed and played on a PS Vita; other setups are untested.
+
+1. Install the tools. On Debian or Ubuntu:
+
+   ```sh
+   sudo apt install wine mono-runtime mono-mcs 7zip
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   (7-Zip needs an NSIS reader: `7zz` from `7zip`, or `7z` from `p7zip-full`.)
+
+2. Clone both repositories into one folder without spaces in its path, and build:
+
+   ```sh
+   mkdir -p ~/Games/cc && cd ~/Games/cc
+   git clone https://github.com/YOUR-USERNAME/vita-port-kit.git
+   git clone https://github.com/YOUR-USERNAME/crow-country-vita.git
+   cd crow-country-vita
+   uv run build.py
+   ```
+
+   Linux Steam's library folders are searched for the game. If it is somewhere else, run `uv run tools/setup.py --vita --game "<folder with Crow Country.exe>"` first.
+
+   The VPK is `builds/crow-2018.2.19f1-vita.vpk`. Install it with VitaShell.
+
+The first build takes a long time (reading the project alone took about 14 minutes on the machine it was built on), and later runs reuse what has not changed. `uv run tools/setup.py doctor --target vita` shows what is installed and what is missing. [docs/linux.md](docs/linux.md) has the settings, what only works on Windows (`--windows`, `--il2cpp`, `--unity` and the profiling tools), and what to try when a stage fails.
 
 After the first run, `build.py` skips what is already installed. [docs/build.md](docs/build.md) has the details and what to do when something fails. [docs/vita.md](docs/vita.md) covers installing the VPK on the console.
 
