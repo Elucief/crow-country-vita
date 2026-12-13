@@ -17,9 +17,24 @@ Other than that there are no known issues. [docs/status.md](docs/status.md) has 
 
 ## Building
 
-You need Crow Country from Steam or GOG (its Windows files), about 20 GB of free disk space, and a console on HENkaku or Ensō with VitaShell. The build runs on Windows 10 or 11 and on Linux.
+The build runs on Windows 10 or 11 and on Linux. It needs two repositories in the same parent folder: this one and [vita-port-kit](https://github.com/YOUR-USERNAME/vita-port-kit), which `pyproject.toml` points to as `../vita-port-kit`. Use folder names without spaces.
 
-The build needs two repositories in the same parent folder: this one and [vita-port-kit](https://github.com/YOUR-USERNAME/vita-port-kit), which `pyproject.toml` points to as `../vita-port-kit`. Use folder names without spaces.
+### Requirements
+
+| | Windows 10 or 11 | Linux (64-bit; tested on x86-64) |
+| --- | --- | --- |
+| [uv](https://docs.astral.sh/uv/) | install it | install it |
+| Python | uv fetches 3.13 itself (3.12 or newer works) | the same |
+| git | optional (zip downloads work) | to clone the two repositories |
+| Wine | not needed | the `wine` package (64-bit): runs Sony's compilers and Unity's `il2cpp.exe` |
+| Mono and its C# compiler | not needed (Windows has .NET Framework's) | `mono-runtime` and `mono-mcs` (gives `mono` and `mcs`) |
+| 7-Zip that reads NSIS installers | setup downloads it if missing | `7zip` (`7zz`) or `p7zip-full` (`7z`) |
+| Crow Country | the Windows files, from Steam or GOG | the same (Linux Steam's library folders are searched) |
+| Disk space | about 20 GB free (the first build alone needs 13 GB; rebuilds about 4 GB) | the same |
+| Console | HENkaku or Ensō, with VitaShell | the same |
+| Network, for setup | github.com, builds.dotnet.microsoft.com, download.unity3d.com, archive.org, api.nuget.org | the same |
+
+Setup installs everything else itself, into a shared tools folder, and checks each download against a pinned hash (below). `uv run tools/setup.py doctor --target vita` shows which requirements are met and which are missing.
 
 ### What the build installs
 
