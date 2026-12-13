@@ -26,9 +26,9 @@ The build runs on Windows 10 or 11 and on Linux. It needs two repositories in th
 | [uv](https://docs.astral.sh/uv/) | install it | install it |
 | Python | uv fetches 3.13 itself (3.12 or newer works) | the same |
 | git | optional (zip downloads work) | to clone the two repositories |
-| Wine | not needed | the `wine` package (64-bit): runs Sony's compilers and Unity's `il2cpp.exe` |
-| Mono and its C# compiler | not needed (Windows has .NET Framework's) | `mono-runtime` and `mono-mcs` (gives `mono` and `mcs`) |
-| 7-Zip that reads NSIS installers | setup downloads it if missing | `7zip` (`7zz`) or `p7zip-full` (`7z`) |
+| Wine | not needed | `wine` (64-bit): runs Sony's compilers and Unity's `il2cpp.exe`. On Arch also `wine-mono`, Wine's .NET runtime, which `il2cpp.exe` needs |
+| Mono and its C# compiler | not needed (Windows has .NET Framework's) | Debian/Ubuntu: `mono-runtime` and `mono-mcs`. Arch: `mono` (runtime and compiler in one) |
+| 7-Zip that reads NSIS installers | setup downloads it if missing | Debian/Ubuntu: `7zip` or `p7zip-full`. Arch: `7zip` |
 | Crow Country | the Windows files, from Steam or GOG | the same (Linux Steam's library folders are searched) |
 | Disk space | about 20 GB free (the first build alone needs 13 GB; rebuilds about 4 GB) | the same |
 | Console | HENkaku or Ensō, with VitaShell | the same |
@@ -71,14 +71,24 @@ The changes in this fork were written to leave the Windows build as it was, but 
 
 The build runs natively except for the programs that only exist for Windows: Sony's compilers and linker, and Unity's `il2cpp.exe`, run under Wine, and the C# tools the build compiles run under Mono. It is not a fully native build, and cannot be one. It has been built end to end on one Linux machine, and the VPK installed and played on a PS Vita; other setups are untested.
 
-1. Install the tools. On Debian or Ubuntu:
+1. Install the tools.
+
+   On Debian or Ubuntu:
 
    ```sh
-   sudo apt install wine mono-runtime mono-mcs 7zip
+   sudo apt install git wine mono-runtime mono-mcs 7zip
    curl -LsSf https://astral.sh/uv/install.sh | sh
    ```
 
    (7-Zip needs an NSIS reader: `7zz` from `7zip`, or `7z` from `p7zip-full`.)
+
+   On Arch Linux and its derivatives (Manjaro, EndeavourOS and others), everything is in the official repositories:
+
+   ```sh
+   sudo pacman -S --needed git uv wine wine-mono mono 7zip
+   ```
+
+   `mono` includes the C# compiler (`mcs`). `wine-mono` is Wine's replacement for the .NET Framework, which `il2cpp.exe` runs on. If `pacman` cannot find `wine-mono`, enable the `multilib` repository in `/etc/pacman.conf` (older Arch installs had it there), or install `winetricks` and run `winetricks dotnet48` in the build's Wine prefix (`WINEPREFIX=~/.local/share/vita-port-kit/wineprefix`).
 
 2. Clone both repositories into one folder without spaces in its path, and build:
 

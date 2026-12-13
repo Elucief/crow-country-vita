@@ -11,9 +11,9 @@ Debian or Ubuntu package names; other distributions have equivalents.
 | Needed | Package | For |
 | --- | --- | --- |
 | [uv](https://docs.astral.sh/uv/) | (its installer) | runs build.py and the tools |
-| Wine, 64-bit | `wine` | Sony's compilers and `il2cpp.exe` (the loader looks for `wine64` or `wine` on `PATH`; `VITAKIT_WINE` names another) |
-| Mono and its C# compiler | `mono-runtime mono-mcs` | the C# tools the build compiles and runs |
-| 7-Zip with an NSIS reader | `7zip` (`7zz`) or `p7zip-full` (`7z`) | reads Unity's installers |
+| Wine, 64-bit | `wine` (Arch: `wine` and `wine-mono`) | Sony's compilers and `il2cpp.exe` (the loader looks for `wine64` or `wine` on `PATH`; `VITAKIT_WINE` names another) |
+| Mono and its C# compiler | `mono-runtime mono-mcs` (Arch: `mono`) | the C# tools the build compiles and runs |
+| 7-Zip with an NSIS reader | `7zip` (`7zz`) or `p7zip-full` (`7z`); Arch: `7zip` | reads Unity's installers |
 
 Plus Crow Country, about 13 GB of free disk space for the build and several more for the downloads, and a console on
 HENkaku or Ensō with VitaShell. The build reads the game's Windows files (`Crow Country.exe` and its data folder). Linux
